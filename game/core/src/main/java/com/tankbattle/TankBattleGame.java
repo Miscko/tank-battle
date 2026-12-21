@@ -1,32 +1,54 @@
 package com.tankbattle;
 
 import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.tankbattle.map.LevelLoader;
+import com.tankbattle.map.LoadedLevel;
+import com.tankbattle.input.PlayerInput;
+import com.tankbattle.render.BattlefieldRenderer;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class TankBattleGame extends ApplicationAdapter {
-    private SpriteBatch batch;
-    private Texture image;
+    private FitViewport viewport;
+    private GameWorld gameWorld;
+    private PlayerInput playerInput;
+    private BattlefieldRenderer battlefieldRenderer;
 
     @Override
     public void create() {
-        batch = new SpriteBatch();
-        image = new Texture("libgdx.png");
+        LoadedLevel level = new LevelLoader().load("maps/level01.txt");
+        gameWorld = new GameWorld(level);
+
+        OrthographicCamera camera = new OrthographicCamera();
+        viewport = new FitViewport(
+            gameWorld.getMap().getPixelWidth(),
+            gameWorld.getMap().getPixelHeight(),
+            camera
+        );
+        viewport.apply(true);
+
+        playerInput = new PlayerInput();
+        battlefieldRenderer = new BattlefieldRenderer(camera);
     }
 
     @Override
     public void render() {
-        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-        batch.begin();
-        batch.draw(image, 140, 210);
-        batch.end();
+        float deltaTime = Gdx.graphics.getDeltaTime();
+        gameWorld.update(playerInput, deltaTime);
+
+        ScreenUtils.clear(0.06f, 0.08f, 0.07f, 1f);
+        battlefieldRenderer.render(gameWorld);
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height, true);
     }
 
     @Override
     public void dispose() {
-        batch.dispose();
-        image.dispose();
+        battlefieldRenderer.dispose();
     }
 }

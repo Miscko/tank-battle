@@ -31,3 +31,11 @@ Useful Gradle tasks and flags:
 
 Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
 For example, `core:clean` removes `build` folder only from the `core` project.
+
+## Battlefield maps
+
+Text maps are stored in `assets/maps` and use one character per tile. The tank's
+collision radius is 35 world units and each tile is 40 world units wide. Keep
+every intended corridor at least three tiles (120 world units) wide so the tank
+can pass with clearance; leave a valid, unobstructed spawn marker `P` in each
+level. Use `#` for brick, `S` for steel, `~` for water and `.` for open ground.
