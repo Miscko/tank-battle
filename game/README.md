@@ -39,3 +39,12 @@ collision radius is 35 world units and each tile is 40 world units wide. Keep
 every intended corridor at least three tiles (120 world units) wide so the tank
 can pass with clearance; leave a valid, unobstructed spawn marker `P` in each
 level. Use `#` for brick, `S` for steel, `~` for water and `.` for open ground.
+Use `1`, `2` and `3` for SCOUT, STANDARD and HEAVY enemy spawns. All spawn points
+must have tank-radius clearance and may not overlap.
+
+## Controls
+
+- WASD or arrow keys: move the player tank.
+- SPACE: fire (hold to fire repeatedly).
+- ESC: pause or resume.
+- R: restart after game over or victory.

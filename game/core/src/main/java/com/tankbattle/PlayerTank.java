@@ -1,71 +1,23 @@
 package com.tankbattle;
 
-import com.badlogic.gdx.math.MathUtils;
-import com.tankbattle.combat.ProjectileOwner;
+import com.tankbattle.combat.ProjectileTeam;
 import com.tankbattle.map.CollisionSystem;
 
-public class PlayerTank implements ProjectileOwner {
+import java.util.List;
+
+public class PlayerTank extends Tank {
     public static final float WIDTH = 42f;
     public static final float LENGTH = 56f;
-    public static final float BOUNDING_RADIUS = (float) Math.hypot(WIDTH / 2f, LENGTH / 2f);
-    private static final float MOVEMENT_SPEED = 220f;
-
-    private float x;
-    private float y;
-    private float rotationDegrees;
+    public static final float BOUNDING_RADIUS = Tank.BOUNDING_RADIUS;
+    public static final int MAXIMUM_HEALTH = 100;
+    public static final float MOVEMENT_SPEED = 220f;
+    public static final float PROJECTILE_DAMAGE = 25f;
 
     public PlayerTank(float x, float y) {
-        this.x = x;
-        this.y = y;
+        super(x, y, MAXIMUM_HEALTH, MOVEMENT_SPEED, PROJECTILE_DAMAGE, 0.4f, ProjectileTeam.PLAYER);
     }
 
     public void move(float directionX, float directionY, float deltaTime, CollisionSystem collisionSystem) {
-        float directionLength = (float) Math.hypot(directionX, directionY);
-        if (directionLength == 0f) {
-            return;
-        }
-
-        directionX /= directionLength;
-        directionY /= directionLength;
-        rotationDegrees = MathUtils.atan2(directionY, directionX) * MathUtils.radiansToDegrees - 90f;
-
-        collisionSystem.move(this, directionX * MOVEMENT_SPEED * deltaTime, directionY * MOVEMENT_SPEED * deltaTime);
-    }
-
-    public void setPosition(float x, float y) {
-        this.x = x;
-        this.y = y;
-    }
-
-    public float getX() {
-        return x;
-    }
-
-    public float getY() {
-        return y;
-    }
-
-    public float getRotationDegrees() {
-        return rotationDegrees;
-    }
-
-    @Override
-    public float getMuzzleX() {
-        return x + getShotDirectionX() * (LENGTH / 2f + 3f);
-    }
-
-    @Override
-    public float getMuzzleY() {
-        return y + getShotDirectionY() * (LENGTH / 2f + 3f);
-    }
-
-    @Override
-    public float getShotDirectionX() {
-        return -MathUtils.sinDeg(rotationDegrees);
-    }
-
-    @Override
-    public float getShotDirectionY() {
-        return MathUtils.cosDeg(rotationDegrees);
+        move(directionX, directionY, deltaTime, collisionSystem, List.of());
     }
 }

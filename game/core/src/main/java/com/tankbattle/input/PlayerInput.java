@@ -5,8 +5,10 @@ import com.badlogic.gdx.Input;
 import com.tankbattle.PlayerTank;
 import com.tankbattle.map.CollisionSystem;
 
+import java.util.List;
+
 public class PlayerInput {
-    public void update(PlayerTank playerTank, CollisionSystem collisionSystem, float deltaTime) {
+    public GameInput poll() {
         float directionX = 0f;
         float directionY = 0f;
 
@@ -23,10 +25,17 @@ public class PlayerInput {
             directionY -= 1f;
         }
 
-        playerTank.move(directionX, directionY, deltaTime, collisionSystem);
+        return new GameInput(
+            directionX,
+            directionY,
+            Gdx.input.isKeyPressed(Input.Keys.SPACE),
+            Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE),
+            Gdx.input.isKeyJustPressed(Input.Keys.R)
+        );
     }
 
-    public boolean isShooting() {
-        return Gdx.input.isKeyPressed(Input.Keys.SPACE);
+    public void update(PlayerTank playerTank, CollisionSystem collisionSystem, float deltaTime) {
+        GameInput input = poll();
+        playerTank.move(input.movementX(), input.movementY(), deltaTime, collisionSystem, List.of());
     }
 }

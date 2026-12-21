@@ -6,6 +6,7 @@ public class BattlefieldMap {
     private final int width;
     private final int height;
     private final TileType[][] tiles;
+    private long revision;
 
     public BattlefieldMap(TileType[][] tiles) {
         if (tiles.length == 0 || tiles[0].length == 0) {
@@ -53,7 +54,18 @@ public class BattlefieldMap {
         if (tile == null) {
             throw new IllegalArgumentException("Тип тайла не може бути null");
         }
-        tiles[row][column] = tile;
+        if (tiles[row][column] != tile) {
+            tiles[row][column] = tile;
+            revision++;
+        }
+    }
+
+    public long getRevision() {
+        return revision;
+    }
+
+    public BattlefieldMap copy() {
+        return new BattlefieldMap(tiles);
     }
 
     public boolean isInBounds(int column, int row) {

@@ -5,8 +5,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.tankbattle.map.LevelLoader;
-import com.tankbattle.map.LoadedLevel;
 import com.tankbattle.input.PlayerInput;
 import com.tankbattle.render.BattlefieldRenderer;
 
@@ -18,8 +16,7 @@ public class TankBattleGame extends ApplicationAdapter {
 
     @Override
     public void create() {
-        LoadedLevel level = new LevelLoader().load("maps/level01.txt");
-        gameWorld = new GameWorld(level);
+        gameWorld = new GameWorld(new LevelManager());
 
         OrthographicCamera camera = new OrthographicCamera();
         viewport = new FitViewport(

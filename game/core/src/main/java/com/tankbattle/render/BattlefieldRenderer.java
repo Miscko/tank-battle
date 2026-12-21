@@ -1,11 +1,19 @@
 package com.tankbattle.render;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector3;
 import com.tankbattle.GameWorld;
+import com.tankbattle.GameState;
+import com.tankbattle.EnemyTank;
+import com.tankbattle.EnemyType;
 import com.tankbattle.PlayerTank;
+import com.tankbattle.Tank;
 import com.tankbattle.combat.Bullet;
 import com.tankbattle.combat.ImpactEffect;
 import com.tankbattle.map.BattlefieldMap;
@@ -14,20 +22,30 @@ import com.tankbattle.map.TileType;
 public class BattlefieldRenderer {
     private final OrthographicCamera camera;
     private final ShapeRenderer shapeRenderer;
+    private final SpriteBatch spriteBatch;
+    private final BitmapFont font;
+    private final GlyphLayout glyphLayout = new GlyphLayout();
     private final Matrix4 worldTransform = new Matrix4();
     private final Matrix4 tankTransform = new Matrix4();
 
     public BattlefieldRenderer(OrthographicCamera camera) {
         this.camera = camera;
         shapeRenderer = new ShapeRenderer();
+        spriteBatch = new SpriteBatch();
+        font = new BitmapFont();
+        font.getData().setScale(1.25f);
     }
 
     public void render(GameWorld gameWorld) {
         shapeRenderer.setProjectionMatrix(camera.combined);
         shapeRenderer.setTransformMatrix(worldTransform.idt());
         drawBattlefield(gameWorld.getMap());
-        drawPlayerTank(gameWorld.getPlayerTank());
+        drawTank(gameWorld.getPlayerTank());
+        for (EnemyTank enemy : gameWorld.getEnemies()) {
+            drawTank(enemy);
+        }
         drawCombat(gameWorld);
+        drawHud(gameWorld);
     }
 
     private void drawBattlefield(BattlefieldMap map) {
@@ -90,7 +108,7 @@ public class BattlefieldRenderer {
         }
     }
 
-    private void drawPlayerTank(PlayerTank tank) {
+    private void drawTank(Tank tank) {
         tankTransform.idt()
             .translate(tank.getX(), tank.getY(), 0f)
             .rotate(Vector3.Z, tank.getRotationDegrees());
@@ -101,16 +119,42 @@ public class BattlefieldRenderer {
         shapeRenderer.rect(-21f, -28f, 12f, 56f);
         shapeRenderer.rect(9f, -28f, 12f, 56f);
 
-        shapeRenderer.setColor(0.19f, 0.55f, 0.22f, 1f);
+        Color bodyColor = tank instanceof EnemyTank enemy ? enemyColor(enemy.getType()) : new Color(0.19f, 0.55f, 0.22f, 1f);
+        shapeRenderer.setColor(bodyColor);
         shapeRenderer.rect(-15f, -22f, 30f, 44f);
 
         shapeRenderer.setColor(0.14f, 0.35f, 0.16f, 1f);
         shapeRenderer.rect(-4f, 0f, 8f, 27f);
-        shapeRenderer.setColor(0.28f, 0.68f, 0.29f, 1f);
+        shapeRenderer.setColor(bodyColor.cpy().lerp(Color.WHITE, 0.18f));
         shapeRenderer.circle(0f, 0f, 11f, 24);
         shapeRenderer.end();
 
         shapeRenderer.setTransformMatrix(worldTransform.idt());
+        if (tank instanceof EnemyTank) {
+            drawHealthBar(tank);
+        }
+    }
+
+    private Color enemyColor(EnemyType type) {
+        return switch (type) {
+            case SCOUT -> new Color(0.22f, 0.72f, 0.75f, 1f);
+            case STANDARD -> new Color(0.83f, 0.57f, 0.18f, 1f);
+            case HEAVY -> new Color(0.72f, 0.23f, 0.25f, 1f);
+        };
+    }
+
+    private void drawHealthBar(Tank tank) {
+        float width = 46f;
+        float height = 5f;
+        float x = tank.getX() - width / 2f;
+        float y = tank.getY() + Tank.BOUNDING_RADIUS + 7f;
+        float healthRatio = tank.getHealth() / tank.getMaximumHealth();
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(0.12f, 0.08f, 0.08f, 1f);
+        shapeRenderer.rect(x, y, width, height);
+        shapeRenderer.setColor(0.20f, 0.82f, 0.27f, 1f);
+        shapeRenderer.rect(x, y, width * healthRatio, height);
+        shapeRenderer.end();
     }
 
     private void drawCombat(GameWorld gameWorld) {
@@ -131,7 +175,44 @@ public class BattlefieldRenderer {
         shapeRenderer.end();
     }
 
+    private void drawHud(GameWorld gameWorld) {
+        spriteBatch.setProjectionMatrix(camera.combined);
+        spriteBatch.begin();
+        font.setColor(Color.WHITE);
+        font.draw(
+            spriteBatch,
+            "HP: " + (int) Math.ceil(gameWorld.getPlayerTank().getHealth()) + " / "
+                + gameWorld.getPlayerTank().getMaximumHealth()
+                + "     Level: " + gameWorld.getCurrentLevelNumber() + " / " + gameWorld.getLevelCount()
+                + "     Score: " + gameWorld.getScore()
+                + "     Enemies: " + gameWorld.getRemainingEnemies(),
+            18f,
+            gameWorld.getMap().getPixelHeight() - 18f
+        );
+
+        String message = switch (gameWorld.getState()) {
+            case PLAYING -> null;
+            case PAUSED -> "PAUSED  -  Press ESC to resume";
+            case LEVEL_COMPLETE -> "LEVEL COMPLETE";
+            case GAME_OVER -> "GAME OVER  -  Press R to restart";
+            case VICTORY -> "VICTORY  -  Press R to restart";
+        };
+        if (message != null) {
+            glyphLayout.setText(font, message);
+            font.setColor(gameWorld.getState() == GameState.GAME_OVER ? Color.SCARLET : Color.WHITE);
+            font.draw(
+                spriteBatch,
+                message,
+                Math.max(12f, (gameWorld.getMap().getPixelWidth() - glyphLayout.width) / 2f),
+                gameWorld.getMap().getPixelHeight() / 2f
+            );
+        }
+        spriteBatch.end();
+    }
+
     public void dispose() {
         shapeRenderer.dispose();
+        spriteBatch.dispose();
+        font.dispose();
     }
 }
