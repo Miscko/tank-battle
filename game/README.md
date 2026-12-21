@@ -48,3 +48,51 @@ must have tank-radius clearance and may not overlap.
 - SPACE: fire (hold to fire repeatedly).
 - ESC: pause or resume.
 - R: restart after game over or victory.
+
+## Windows alpha release (0.1.0)
+
+`build-windows.ps1` builds the Windows x64 release into the ignored `dist`
+directory. It runs the core tests and `:lwjgl3:dist`, creates an application
+image with a bundled Java 21 runtime created by `jlink`, checks all compiled
+classes, packaged maps and native libraries, loads all three maps through the
+packaged JAR/runtime, and tests the executable from a different working
+directory with Java removed from `PATH`.
+
+### Build requirements
+
+- Windows x64.
+- A JDK 21 x64 installation with `java`, `javac`, and `jpackage` on `PATH`.
+- WiX Toolset 3 with `candle.exe` and `light.exe` on `PATH` to build the EXE
+  installer. Install it with
+  `winget install --id WiXToolset.WiXToolset --exact`, then reopen PowerShell.
+
+From the `game` directory, run:
+
+```powershell
+.\build-windows.ps1
+```
+
+If the current PowerShell execution policy blocks local scripts, run
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-windows.ps1`.
+This applies only to that PowerShell process and does not change the system
+execution policy.
+
+The script reports missing JDK/WiX tools explicitly. If WiX is unavailable, the
+portable image and ZIP are still built, and the script prints the install
+instructions before returning an error. To intentionally build only the
+portable release, use `.\build-windows.ps1 -PortableOnly`. Use
+`-SkipLaunchTest` only in a non-interactive/headless Windows session; it skips
+the graphical launch check but still verifies the bundled runtime and map
+loading.
+
+The generated files are:
+
+- `dist\TankBattle\TankBattle.exe` — self-contained application image and
+  bundled runtime.
+- `dist\TankBattle-0.1.0.exe` — WiX-backed installer, with desktop and Start
+  Menu shortcuts, per-user installation, and Windows uninstall registration.
+- `dist\TankBattle-0.1.0-Portable.zip` — zipped complete application image.
+
+The application image and installer contain `THIRD-PARTY-NOTICES.txt`; the
+bundled Java runtime includes its own legal notices. See
+`RELEASE-NOTES-0.1.0.md` for the alpha feature list, controls, and limitations.

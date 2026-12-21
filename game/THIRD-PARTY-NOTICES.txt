@@ -1,0 +1,36 @@
+TankBattle 0.1.0 includes the following third-party software:
+
+libGDX 1.14.2 (including gdx, gdx-backend-lwjgl3, and desktop natives)
+Copyright the libGDX contributors.
+License: Apache License 2.0
+Project: https://github.com/libgdx/libgdx
+License text: https://www.apache.org/licenses/LICENSE-2.0
+
+LWJGL 3.4.3 (including GLFW, jemalloc, OpenAL, OpenGL, and STB bindings and
+Windows x64 native libraries)
+Copyright the LWJGL contributors.
+License: BSD 3-Clause
+Project and license: https://www.lwjgl.org/license
+
+JLayer (libGDX fork) 1.0.1-gdx
+Copyright the JLayer/libGDX contributors.
+License: GNU Lesser General Public License 2.1
+Project and license: https://github.com/libgdx/jlayer-gdx
+License text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+JOrbis 0.0.17
+Copyright the JOrbis contributors.
+License: GNU Lesser General Public License (as identified by the published
+Maven metadata).
+Project and license: http://www.jcraft.com/jorbis
+License reference from the published metadata:
+http://www.gnu.org/copyleft/lesser.html
+
+TankBattle's application image also contains the Java 21 runtime produced by
+jpackage. Refer to the runtime's legal/ directory for its license and notices.
+The installed application's runtime files remain in the installed application
+directory; the runtime is not installed system-wide.
+
+The above dependencies are distributed in their original or shaded binary
+forms inside the application JAR. Their respective licenses apply; the linked
+project pages and license texts are provided for the complete terms.
